@@ -1,5 +1,4 @@
 import os
-import time
 import streamlit as st
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
@@ -19,12 +18,11 @@ class LLMClient:
             print("UYARI: GOOGLE_API_KEY bulunamadı. Lütfen environment variable veya st.secrets üzerinden tanımlayın.")
             
     def generate_answer(self, query: str, retriever):
-        print("Rate Limit (Kota) önlemi: Yanıt üretmeden önce 2 saniye bekleniyor...")
-        time.sleep(2)
         print("Adım 6: LLM tarafından yanıt üretiliyor (gemini-flash-latest)...")
         llm = ChatGoogleGenerativeAI(model="gemini-flash-latest", google_api_key=self.api_key)
         
-        template = """Aşağıdaki bağlamı kullanarak soruyu yanıtlayın.
+        template = """Soruyu yalnızca aşağıdaki bağlamı kullanarak yanıtlayın.
+        Yanıt bağlamda yoksa bunu açıkça söyleyin, tahmin yürütmeyin.
         Bağlam:
         {context}
         

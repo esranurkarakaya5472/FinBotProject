@@ -1,5 +1,6 @@
-import streamlit as st
+import html
 import os
+import streamlit as st
 import tempfile
 from embedding import EmbeddingManager
 from retriever import DocumentRetriever
@@ -12,7 +13,7 @@ API_KEY = os.getenv("GOOGLE_API_KEY")
 if not API_KEY:
     try:
         API_KEY = st.secrets["GOOGLE_API_KEY"]
-    except:
+    except Exception:
         API_KEY = "" # LÜTFEN API KEY'i BURAYA YAZMAYIN. Streamlit ayarlarına (Secrets) ekleyin.
         
 if API_KEY:
@@ -134,6 +135,7 @@ st.markdown("""
         height: auto !important;
         min-height: fit-content;
         word-wrap: break-word;
+        white-space: pre-wrap;
         margin-bottom: 40px !important; /* Oval yapıyı korur ve mesafe sağlar */
     }
     .msg-bubble:hover {
@@ -272,6 +274,8 @@ with st.sidebar:
                     st.rerun()
                 except Exception as e:
                     st.error(f"⚠️ Hata: {str(e)}")
+                finally:
+                    os.unlink(path)  # yüklenen rapor diskte kalmasın
         else:
             st.success("✅ Aktif")
             if st.button("🗑️ Belleği Temizle"):
@@ -309,7 +313,7 @@ else:
     for msg in st.session_state.messages:
         wrapper_class = "user-wrapper" if msg["role"] == "user" else "bot-wrapper"
         bubble_class = "user-msg" if msg["role"] == "user" else "bot-msg"
-        st.markdown(f'<div class="message-wrapper {wrapper_class}"><div class="msg-bubble {bubble_class}">{msg["content"]}</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="message-wrapper {wrapper_class}"><div class="msg-bubble {bubble_class}">{html.escape(msg["content"])}</div></div>', unsafe_allow_html=True)
     st.markdown('</div>', unsafe_allow_html=True)
 
     if user_input := st.chat_input("Döküman hakkında bir şeyler sor..."):
@@ -317,7 +321,7 @@ else:
         st.session_state.messages.append({"role": "user", "content": user_input})
         
         # 2. Kullanıcının mesajını ANINDA ekrana yansıt (Manuel Render)
-        st.markdown(f'<div class="message-wrapper user-wrapper"><div class="msg-bubble user-msg">{user_input}</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="message-wrapper user-wrapper"><div class="msg-bubble user-msg">{html.escape(user_input)}</div></div>', unsafe_allow_html=True)
         
         # 3. Yükleme Spinner'ını göster
         loader_placeholder = st.empty()
@@ -335,7 +339,7 @@ else:
             # Spinner'ı temizle
             loader_placeholder.empty()
             bot_placeholder = st.empty()
-            bot_placeholder.markdown(f'<div class="message-wrapper bot-wrapper"><div class="msg-bubble bot-msg">{full_response}</div></div>', unsafe_allow_html=True)
+            bot_placeholder.markdown(f'<div class="message-wrapper bot-wrapper"><div class="msg-bubble bot-msg">{html.escape(full_response)}</div></div>', unsafe_allow_html=True)
             
             # 6. Yanıtı kalıcı hafızaya al ve sayfayı yenile
             st.session_state.messages.append({"role": "assistant", "content": full_response})

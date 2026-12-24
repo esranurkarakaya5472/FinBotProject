@@ -1,5 +1,4 @@
 import os
-import time
 import streamlit as st
 from typing import List
 from langchain_community.document_loaders import PyPDFLoader
@@ -65,8 +64,6 @@ class EmbeddingManager:
         # ADIM 4: Vektör Veritabanı (Vector Store Indexing)
         # ---------------------------------------------------------
         print("Adım 4: Vektör veritabanına kaydediliyor (ChromaDB)...")
-        print("Veri İşleniyor: Lütfen bekleyiniz...")
-        time.sleep(15)
         vector_store = Chroma.from_documents(documents=splits, embedding=embeddings)
         print("Bilgi tabanı hazır!")
         return vector_store

@@ -1,26 +1,40 @@
-💎 FinBot Pro: AI-Powered Financial Intelligence
-FinBot Pro bir "Chatbot" değildir; döküman tabanlı bir "Finansal Karar Destek Sistemi"dir.
+# FinBot Pro
 
-🎯 Temel Vizyon
-Zekâ Katmanı: Sadece döküman verisiyle konuşan, "halüsinasyon" üretmeyen güvenli LLM mimarisi.
+PDF ve Excel finansal raporlarla ilgili soruları, belgenin içeriğine dayanarak yanıtlayan RAG asistanı. CNR AI HUB'daki AI Agent Developer stajımda (Ocak – Mart 2026) geliştirdim.
 
-Hız & Verimlilik: Yüzlerce sayfalık finansal raporu saniyeler içinde analiz eden RAG (Retrieval-Augmented Generation) altyapısı.
+## Nasıl çalışır
 
-Güvenlik: API anahtarları ve verilerin maskelendiği, Bilişim Güvenliği standartlarında modüler kod yapısı.
+```
+Belge → Parçalama → Embedding → ChromaDB
+                                    │
+Soru  → Benzerlik araması ──────────┘ → Gemini → Yanıt
+```
 
-🛠️ Teknik Mimari
-Proje, sürdürülebilirlik için 4 ana modüle ayrılmıştır:
+| Dosya | Görev |
+|---|---|
+| `app.py` | Streamlit arayüzü, belge yükleme ve sohbet geçmişi |
+| `embedding.py` | Belgeyi okuma, 1.000 karakterlik (200 örtüşmeli) parçalara bölme, vektörleştirme |
+| `retriever.py` | Soruya en yakın parçaları ChromaDB'den getirme |
+| `llm_client.py` | Bağlam ve soruyla Gemini'den yanıt üretme |
 
-llm_client.py: Gemini 1.5 Flash entegrasyonu.
+## Kurulum
 
-embedding.py: PDF'den vektörel veri dönüşümü.
+```bash
+git clone https://github.com/esranurkarakaya5472/FinBotProject.git
+cd FinBotProject
+pip install -r requirements.txt
+export GOOGLE_API_KEY="anahtarınız"   # Windows: set GOOGLE_API_KEY=anahtarınız
+streamlit run app.py
+```
 
-retriever.py: Akıllı bilgi geri çağırma (RAG).
+Anahtar, ortam değişkeni yerine Streamlit Secrets üzerinden de verilebilir. Denemek için depodaki örnek raporu (`TechNova_Finansal_Rapor_2025Q4.pdf`) yükleyebilirsiniz; rapordaki şirket ve rakamlar kurgudur.
 
-app.py: Streamlit kullanıcı arayüzü.
+## Güvenlik ve sınırlar
 
-## 🛠️ Kullanılan Teknolojiler
-- **Dil:** Python 3.12
-- **Model:** Google Gemini 1.5 Flash
-- **Arayüz:** Streamlit (Ultra-Vibrant Glow Theme)
-- **Kütüphaneler:** PyPDF2, LangChain, Google Generative AI
+- API anahtarı kodda tutulmaz. Yüklenen dosya işlendikten sonra diskten silinir.
+- Belge metni, embedding ve yanıt için Google Gemini API'sine gönderilir. Gizli belgelerle kullanmayın.
+- Model, yanıtı yalnızca belgeye dayandırması için yönlendirilir; yine de rakamları kaynaktan doğrulayın.
+
+## Teknolojiler
+
+Python · LangChain · Google Gemini · ChromaDB · Streamlit · Pandas
